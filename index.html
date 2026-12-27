@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Satranç ELO &amp; Matris Analiz Laboratuvarı</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-soft: #162032;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --ok: #22c55e;
+      --warn: #eab308;
+      --bad: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 20px;
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .stat-value {
+      font-size: 22px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 17px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 10px;
+      margin-bottom: 4px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-soft);
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    button {
+      padding: 9px 13px;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #082f49;
+      flex: 1;
+    }
+
+    .btn-secondary {
+      background: #334155;
+      color: var(--text);
+    }
+
+    .btn-danger {
+      background: #7f1d1d;
+      color: #fecaca;
+    }
+
+    .preview-box {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 8px;
+      background: var(--panel-soft);
+      border: 1px dashed var(--border);
+      font-size: 13px;
+    }
+
+    .preview-box div {
+      margin-bottom: 4px;
+    }
+
+    .preview-box div:last-child {
+      margin-bottom: 0;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-bottom: 16px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      background: var(--panel-soft);
+    }
+
+    .badge-w {
+      color: var(--ok);
+      font-weight: 700;
+    }
+
+    .badge-d {
+      color: var(--warn);
+      font-weight: 700;
+    }
+
+    .badge-l {
+      color: var(--bad);
+      font-weight: 700;
+    }
+
+    .pos {
+      color: var(--ok);
+      font-weight: 600;
+    }
+
+    .neg {
+      color: var(--bad);
+      font-weight: 600;
+    }
+
+    pre {
+      margin: 0;
+      padding: 12px;
+      border-radius: 8px;
+      background: #090d16;
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      font-size: 12px;
+      overflow-x: auto;
+    }
+
+    .empty-msg {
+      color: var(--muted);
+      font-size: 13px;
+      padding: 12px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Satranç ELO &amp; Matris Analiz Laboratuvarı</h1>
+      <p>Maç sonuçlarını ELO formülüyle hesaplayan, geçmişi 2 boyutlu dizi (matris) yapısında saklayan ve tarayıcı hafızasında tutan etkileşimli web uygulaması.</p>
+    </header>
+
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Güncel Puan</div>
+        <div class="stat-value" id="currentRating">1200</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Toplam Maç</div>
+        <div class="stat-value" id="totalGames">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">G / B / M</div>
+        <div class="stat-value" id="wdlRecord">0 / 0 / 0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Son Değişim</div>
+        <div class="stat-value" id="lastDelta">-</div>
+      </div>
+    </section>
+
+    <main class="main-grid">
+      <section class="card">
+        <h2>Maç Girişi ve Simülasyon</h2>
+
+        <label for="baseRating">Başlangıç Puanı (İlk Maç İçin)</label>
+        <input type="number" id="baseRating" value="1200" min="100" max="3500" />
+
+        <label for="opponentRating">Rakibin Puanı</label>
+        <input type="number" id="opponentRating" value="1320" min="100" max="3500" />
+
+        <label for="resultSelect">Maç Sonucu</label>
+        <select id="resultSelect">
+          <option value="1">Galibiyet (1.0)</option>
+          <option value="0.5">Beraberlik (0.5)</option>
+          <option value="0">Mağlubiyet (0.0)</option>
+        </select>
+
+        <label for="kFactorSelect">K-Faktörü (Puan Hassasiyeti)</label>
+        <select id="kFactorSelect">
+          <option value="16">16 (İstikrarlı / Yüksek Puan)</option>
+          <option value="24" selected>24 (Standart)</option>
+          <option value="32">32 (Yeni Oyuncu / Hızlı Değişim)</option>
+        </select>
+
+        <div class="preview-box" id="livePreview"></div>
+
+        <div class="btn-row">
+          <button type="button" class="btn-primary" id="addMatchBtn">Maçı Kaydet ve Hesapla</button>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn-secondary" id="undoBtn">Son Maçı Geri Al</button>
+          <button type="button" class="btn-danger" id="resetBtn">Tümünü Sıfırla</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Maç Geçmişi Tablosu</h2>
+        <div class="table-wrap" id="historyTableWrap"></div>
+
+        <h2>2B Matris Veri Yapısı (Her Satır Bir Maç)</h2>
+        <pre id="matrixOutput"></pre>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "chess_elo_matrix_v1";
+
+    // Her eleman: [macNo, oncekiPuan, rakipPuan, sonucSkoru, degisim, yeniPuan]
+    let matchMatrix = [];
+
+    const baseRatingInput = document.getElementById("baseRating");
+    const opponentRatingInput = document.getElementById("opponentRating");
+    const resultSelect = document.getElementById("resultSelect");
+    const kFactorSelect = document.getElementById("kFactorSelect");
+    const livePreview = document.getElementById("livePreview");
+    const historyTableWrap = document.getElementById("historyTableWrap");
+    const matrixOutput = document.getElementById("matrixOutput");
+
+    function getActiveRating() {
+      if (matchMatrix.length > 0) {
+        return matchMatrix[matchMatrix.length - 1][5];
+      }
+      const val = Number(baseRatingInput.value);
+      return Number.isFinite(val) && val > 0 ? val : 1200;
+    }
+
+    function calculateElo(playerRating, opponentRating, score, kFactor) {
+      const expectedScore = 1 / (1 + Math.pow(10, (opponentRating - playerRating) / 400));
+      const delta = Math.round(kFactor * (score - expectedScore));
+      const nextRating = playerRating + delta;
+      return { expectedScore, delta, nextRating };
+    }
+
+    function formatSigned(num) {
+      return num > 0 ? "+" + num : String(num);
+    }
+
+    function formatOutcome(score) {
+      if (score === 1) return '<span class="badge-w">Galibiyet</span>';
+      if (score === 0.5) return '<span class="badge-d">Beraberlik</span>';
+      return '<span class="badge-l">Mağlubiyet</span>';
+    }
+
+    function updatePreview() {
+      const current = getActiveRating();
+      const opp = Number(opponentRatingInput.value) || 1200;
+      const score = Number(resultSelect.value);
+      const k = Number(kFactorSelect.value);
+
+      const calc = calculateElo(current, opp, score, k);
+      const winProbPercent = (calc.expectedScore * 100).toFixed(1);
+
+      livePreview.innerHTML =
+        "<div><strong>Aktif Puanın:</strong> " + current + "</div>" +
+        "<div><strong>Beklenen Skor / Kazanma Olasılığı:</strong> %" + winProbPercent + "</div>" +
+        "<div><strong>Tahmini Değişim:</strong> " + formatSigned(calc.delta) + " → <strong>Yeni Puan:</strong> " + calc.nextRating + "</div>";
+    }
+
+    function renderAll() {
+      const current = getActiveRating();
+      let wins = 0;
+      let draws = 0;
+      let losses = 0;
+
+      for (let i = 0; i < matchMatrix.length; i++) {
+        const s = matchMatrix[i][3];
+        if (s === 1) wins++;
+        else if (s === 0.5) draws++;
+        else losses++;
+      }
+
+      document.getElementById("currentRating").textContent = current;
+      document.getElementById("totalGames").textContent = matchMatrix.length;
+      document.getElementById("wdlRecord").textContent = wins + " / " + draws + " / " + losses;
+
+      const lastDeltaEl = document.getElementById("lastDelta");
+      if (matchMatrix.length > 0) {
+        const lastDelta = matchMatrix[matchMatrix.length - 1][4];
+        lastDeltaEl.textContent = formatSigned(lastDelta);
+        lastDeltaEl.className = "stat-value " + (lastDelta >= 0 ? "pos" : "neg");
+      } else {
+        lastDeltaEl.textContent = "-";
+        lastDeltaEl.className = "stat-value";
+      }
+
+      if (matchMatrix.length === 0) {
+        historyTableWrap.innerHTML = '<div class="empty-msg">Henüz maç kaydı yok. Soldan ilk maçını ekleyerek başlayabilirsin.</div>';
+      } else {
+        let rowsHtml = "";
+        for (let i = matchMatrix.length - 1; i >= 0; i--) {
+          const row = matchMatrix[i];
+          const deltaClass = row[4] >= 0 ? "pos" : "neg";
+          rowsHtml +=
+            "<tr>" +
+              "<td>#" + row[0] + "</td>" +
+              "<td>" + row[1] + "</td>" +
+              "<td>" + row[2] + "</td>" +
+              "<td>" + formatOutcome(row[3]) + "</td>" +
+              '<td class="' + deltaClass + '">' + formatSigned(row[4]) + "</td>" +
+              "<td><strong>" + row[5] + "</strong></td>" +
+            "</tr>";
+        }
+
+        historyTableWrap.innerHTML =
+          "<table>" +
+            "<thead>" +
+              "<tr>" +
+                "<th>Maç</th>" +
+                "<th>Önceki</th>" +
+                "<th>Rakip</th>" +
+                "<th>Sonuç</th>" +
+                "<th>Değişim</th>" +
+                "<th>Yeni Puan</th>" +
+              "</tr>" +
+            "</thead>" +
+            "<tbody>" + rowsHtml + "</tbody>" +
+          "</table>";
+      }
+
+      matrixOutput.textContent = JSON.stringify(matchMatrix, null, 2);
+      baseRatingInput.disabled = matchMatrix.length > 0;
+      updatePreview();
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(matchMatrix));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            matchMatrix = parsed;
+          }
+        }
+      } catch (e) {
+        matchMatrix = [];
+      }
+    }
+
+    document.getElementById("addMatchBtn").addEventListener("click", function () {
+      const current = getActiveRating();
+      const opp = Number(opponentRatingInput.value);
+      const score = Number(resultSelect.value);
+      const k = Number(kFactorSelect.value);
+
+      if (!Number.isFinite(opp) || opp < 100 || opp > 3500) {
+        alert("Lütfen 100 ile 3500 arasında geçerli bir rakip puanı gir.");
+        return;
+      }
+
+      const calc = calculateElo(current, opp, score, k);
+      const matchNumber = matchMatrix.length + 1;
+
+      matchMatrix.push([
+        matchNumber,
+        current,
+        opp,
+        score,
+        calc.delta,
+        calc.nextRating
+      ]);
+
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("undoBtn").addEventListener("click", function () {
+      if (matchMatrix.length === 0) return;
+      matchMatrix.pop();
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", function () {
+      matchMatrix = [];
+      localStorage.removeItem(STORAGE_KEY);
+      renderAll();
+    });
+
+    [opponentRatingInput, resultSelect, kFactorSelect, baseRatingInput].forEach(function (el) {
+      el.addEventListener("input", updatePreview);
+      el.addEventListener("change", updatePreview);
+    });
+
+    loadState();
+    renderAll();
+  </script>
+</body>
+</html>
